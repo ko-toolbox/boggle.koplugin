@@ -68,14 +68,15 @@ def lexicon_words(path, blocked):
     # excluded). Kept: forms starting lowercase (no proper nouns, acronyms or
     # symbols), not in sub-dictionary X, with no banned tag on any of their
     # entries, not blocked, and whose lemma has no form in `blocked`: blocking
-    # ENCULER blocks ENCULENT, which no blocklist lists. Uppercase, a-z only.
+    # ENCULER blocks ENCULENT, which no blocklist lists. Uppercase, a-z only,
+    # with at least one vowel (Y counts): no HTTP, WWW or HMM (2026-12-28).
     entries = []
     for line in open(path, encoding="utf-8"):
         cols = line.rstrip("\n").split("\t")
         if len(cols) < 11 or not cols[0].isdigit():
             continue
         form, lemma = normalize(cols[2]), normalize(cols[3])
-        if not form:
+        if not form or not re.search(r"[AEIOUY]", form):
             continue
         banned = ("X" in cols[10].split("/") or not cols[2][:1].islower() or any(
             set(cols[c].split()) & tags for c, tags in LEXICON_BANNED_TAGS.items()))
